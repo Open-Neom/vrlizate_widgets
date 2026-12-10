@@ -1,10 +1,16 @@
 name: vrlizate_widgets
 description: Reusable 3D controls and world-anchored action panels for Flutter
   GPU scenes, with gaze, laser and gamepad focus routing.
-version: 1.0.0
+version: 1.1.0
 homepage: https://github.com/Open-Neom/vrlizate_widgets
 repository: https://github.com/Open-Neom/vrlizate_widgets
 issue_tracker: https://github.com/Open-Neom/vrlizate_widgets/issues
+topics:
+  - vr
+  - virtual-reality
+  - spatial-ui
+  - three-d
+  - flutter
 funding:
   - https://github.com/sponsors/Open-Neom
 

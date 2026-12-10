@@ -1,3 +1,10 @@
+## 1.1.0 - 2026-12-10
+
+- Added `VrBeveledBoxGeometry` and upgraded all 15 spatial 3D controls to filleted slabs and pills.
+- Added ink-RGB alpha bleed for crisp 3D text rasterization, 8x texture anisotropy, and beveled vertex shading.
+- Refined `VrWordspherePlane` zero-allocation raycasting, 3D layout finite-value guards, and beveled slider/progress clamping.
+- Added standalone package `example/`, pub.dev discovery topics, and updated Apache-2.0 copyright notice.
+
 ## 1.0.0 - 2026-10-20
 
 - Added `VrPlacementMode` (`staticWorld`, `dynamicBillboard`, `headLockedHud`, `dynamicFloating`) and `VrSpatialPose` so every 3D widget and layout can be placed statically or dynamically in the 3D scene.
