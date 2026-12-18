@@ -1,37 +1,37 @@
 # vrlizate_widgets
 
-Controles 3D reutilizables, widgets espaciales y contenedores de layout para escenas Flutter GPU (`flutter_scene`), diseñados para mirada, puntero láser, mando y gamepad.
+![Arquitectura de vrlizate_widgets](doc/overview.png)
 
-> Versión actual: **1.0.0**. Consulta [CHANGELOG.md](CHANGELOG.md) para el historial de cambios.
+Biblioteca de controles 3D reutilizables, contrapartes espaciales de widgets Flutter, layouts 3D (`VrRow3D`, `VrColumn3D`, `VrGrid3D`), proyección de interfaces 2D sobre planos 3D y teclado radial **Wordsphere** para escenas Flutter GPU (`flutter_scene`).
 
-## Componentes incluidos
+> Versión actual: **1.1.0**. Consulta [CHANGELOG.md](CHANGELOG.md). Diseñados para interacción unificada por mirada (*gaze dwell*), láser de mano/mando, joystick y gamepad.
 
-- **Controles interactivos clásicos:** `VrButton3D`, `VrToggle3D`, `VrDropdown3D`, `VrSlider3D`, `VrSegmentedControl3D`, `VrStepper3D`, `VrProgressBar3D`.
-- **Contrapartes 3D de widgets Flutter (`lib/ui/widgets/`):**
-  - `VrCard3D`: tarjeta 3D biselada con elevación configurable y franja de acento.
-  - `VrSwitch3D`: interruptor 3D tipo píldora con pulgar deslizante.
-  - `VrChip3D`: chip 3D seleccionable con indicador luminoso.
-  - `VrIconButton3D`: botón de acción flotante circular o cúbico con emblema en relieve.
-  - `VrDialog3D`: diálogo modal espacial con placa de fondo, encabezado y botones de confirmar/cancelar.
-  - `VrListTile3D`: fila 3D con indicador izquierdo, placa central y acción secundaria derecha.
-- **Layouts espaciales 3D (`lib/ui/layouts/`):** `VrRow3D`, `VrColumn3D`, `VrGrid3D`.
-- **Posicionamiento estático y dinámico en 3D:** `VrPlacementMode` (`staticWorld`, `dynamicBillboard`, `headLockedHud`, `dynamicFloating`) y `VrSpatialPose`.
-- **Paneles, arrastre y texto:** `VrPanel3D`, `VrDragController`, `VrTextLabel`, `VrTextRaster`, `VrTextBitmap`.
-- **Panel de acciones fijo en el mundo:** `VrWorldActionPanel3D`, `VrWorldAction`, `VrWorldPose`.
-- **Proyección de widgets Flutter en 3D:** `VrWidgetSurface3D` (conserva proporción, comparte textura entre ambos ojos y limita la captura a 250 ms / máx. 1536 px).
+---
+
+## ¿Qué resuelve y cuándo usarlo?
+
+- **Interfaces nativas dentro del mundo 3D:** construye menús, configuraciones y diálogos con widgets biselados (`VrButton3D`, `VrSwitch3D`, `VrChip3D`, `VrSlider3D`, `VrCard3D`, `VrDialog3D`, `VrListTile3D`) sin salir del modo estéreo.
+- **Layouts espaciales declarativos:** organiza controles en filas, columnas o cuadrículas 3D y elige cómo siguen al usuario con `VrPlacementMode` (`staticWorld`, `dynamicBillboard`, `headLockedHud`, `dynamicFloating`).
+- **Proyecta cualquier widget Flutter existente en 3D:** usa `VrWidgetSurface3D` para mostrar tarjetas, gráficas o formularios Flutter en una textura compartida entre ambos ojos (captura acotada a 250 ms y máx. 1536 px).
+- **Escritura sin teclado físico:** integra el teclado radial espacial **Wordsphere** (`VrWordspherePlane` + `VrWordsphereSessionController`) usando mirada y joystick.
+
+---
 
 ## Instalación
 
-Requiere Dart `>=3.10.0`, Flutter `>=3.47.0` y un backend compatible con Flutter GPU / Impeller.
-
 ```yaml
 dependencies:
-  vrlizate_widgets: ^1.0.0
+  vrlizate_widgets: ^1.1.0
+  vector_math: ^2.1.4
 ```
 
-## Uso básico
+---
 
-### Registro de controles y layouts 3D con posicionamiento dinámico
+## Ejemplos de implementación
+
+Consulta los 3 escenarios verificables en [example/vrlizate_widgets_example.dart](example/vrlizate_widgets_example.dart) y los patrones de integración en escena a continuación.
+
+### 1. Barra de controles 3D tipo *billboard* mirando siempre al usuario
 
 ```dart
 final controls = VrControlRegistry();
@@ -61,24 +61,9 @@ row.registerAll(controls);
 for (final node in row.nodes) {
   scene.add(node);
 }
-
-StereoSceneView(
-  scene: scene,
-  onGazeHoverChanged: controls.handleHover,
-  onGazeSelect: controls.handleSelect,
-  onTick: (elapsed, dt) {
-    controls.update(dt);
-    row.updateSpatialPlacement(
-      viewerPosition: rig.eyeCenter,
-      viewerForward: rig.forward,
-      elapsedSeconds: elapsed,
-      dt: dt,
-    );
-  },
-);
 ```
 
-### Panel de confirmación anclado al mundo (`VrWorldActionPanel3D`)
+### 2. Panel modal de confirmación anclado al mundo (`VrWorldActionPanel3D`)
 
 ```dart
 final panel = await VrWorldActionPanel3D.create(
@@ -89,7 +74,7 @@ final panel = await VrWorldActionPanel3D.create(
     distance: 1.8,
   ),
   title: 'Kanban VR',
-  description: 'Organiza tus tareas en el espacio.',
+  description: 'Organiza tus tareas en el espacio 3D.',
   actions: [
     VrWorldAction(id: 'enter', label: 'Entrar', onPressed: enterDemo),
     VrWorldAction(id: 'back', label: 'Volver', onPressed: closePanel),
@@ -98,6 +83,39 @@ final panel = await VrWorldActionPanel3D.create(
 );
 panel.addTo(scene);
 ```
+
+### 3. Teclado radial espacial Wordsphere (Mirada + Joystick)
+
+```dart
+final plane = VrWordspherePlane.inFrontOfViewer(
+  eyeCenter: vm.Vector3(0, 1.6, 0),
+  forward: vm.Vector3(0, 0, -1),
+  screenRight: vm.Vector3(1, 0, 0),
+  up: vm.Vector3(0, 1, 0),
+  distance: 1.5,
+);
+final session = VrWordsphereSessionController(plane: plane);
+final cursor2d = session.updateCursor(
+  ray: gazeRay,
+  stickX: stick.x,
+  stickY: stick.y,
+  dt: dt,
+);
+```
+
+---
+
+## Catálogo de API principal
+
+| Categoría | Clases principales |
+| --- | --- |
+| Controles clásicos | `VrButton3D`, `VrToggle3D`, `VrSlider3D`, `VrDropdown3D`, `VrSegmentedControl3D`, `VrStepper3D`, `VrProgressBar3D`. |
+| Contrapartes Flutter 3D | `VrCard3D`, `VrSwitch3D`, `VrChip3D`, `VrIconButton3D`, `VrDialog3D`, `VrListTile3D`. |
+| Layouts y poses | `VrRow3D`, `VrColumn3D`, `VrGrid3D`, `VrSpatialPose`, `VrPlacementMode`, `VrWorldPose`. |
+| Paneles, arrastre y texto | `VrPanel3D`, `VrWorldActionPanel3D`, `VrDragController`, `VrTextLabel`, `VrWidgetSurface3D`. |
+| Entrada de texto VR | `VrWordspherePlane`, `VrWordsphereSessionController`. |
+
+---
 
 ## Verificación
 
