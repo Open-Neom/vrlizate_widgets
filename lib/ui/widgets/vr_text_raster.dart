@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/painting.dart';
 
 import '../../domain/models/vr_text_bitmap.dart';
@@ -9,6 +10,11 @@ import '../../utils/constants/vr_widget_constants.dart';
 /// Rasterizes text with Flutter's 2D text stack — no GPU involved, so this
 /// is fully testable headless.
 class VrTextRaster {
+  /// Allows GPU tests to use a loaded typeface instead of Flutter's square
+  /// test glyphs. Leave null to preserve platform defaults.
+  @visibleForTesting
+  static String? debugFontFamily;
+
   /// Renders [text] into a tightly sized bitmap.
   ///
   /// [fontSize] is the raster size in pixels: it controls crispness, not
@@ -26,6 +32,7 @@ class VrTextRaster {
       text: TextSpan(
         text: text.isEmpty ? ' ' : text,
         style: TextStyle(
+          fontFamily: debugFontFamily,
           color: color,
           fontSize: fontSize,
           fontWeight: fontWeight,
