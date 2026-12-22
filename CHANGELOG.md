@@ -1,3 +1,8 @@
+## Unreleased (flutter_scene 0.25.1) - 2026-12-22
+
+- Upgrade to `flutter_scene ^0.25.1` native right-handed coordinates (`+X` right, `-Z` forward).
+- Remove legacy `scaleByVector3(-1, 1, 1)` X-mirror workarounds in `VrTextLabel` and `VrWorldActionPanel3D`, and align multi-column button X ordering left-to-right.
+
 ## 1.1.0 - 2026-12-10
 
 - Added `VrBeveledBoxGeometry` and upgraded all 15 spatial 3D controls to filleted slabs and pills.
