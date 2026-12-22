@@ -263,7 +263,7 @@ void main() {
           position: vm.Vector3(0, 1.6, 0),
           target: vm.Vector3(0, 1.6, -1),
         );
-        const viewSize = Size(1200, 1080);
+        const viewSize = Size2D(1200, 1080);
         final screen0 = camera.worldToScreen(
           panel.pose.localToWorld(p0),
           viewSize,
@@ -276,10 +276,10 @@ void main() {
           panel.pose.localToWorld(p2),
           viewSize,
         )!;
-        expect(screen0.dx, lessThan(screen1.dx));
-        expect(screen0.dy, closeTo(screen1.dy, 1e-6));
-        expect(screen2.dx, closeTo(screen0.dx, 1e-6));
-        expect(screen2.dy, greaterThan(screen0.dy));
+        expect(screen0.x, lessThan(screen1.x));
+        expect(screen0.y, closeTo(screen1.y, 1e-6));
+        expect(screen2.x, closeTo(screen0.x, 1e-6));
+        expect(screen2.y, greaterThan(screen0.y));
         expect(p2.x, closeTo(p0.x, 1e-9));
         expect(p2.y, lessThan(p0.y));
 

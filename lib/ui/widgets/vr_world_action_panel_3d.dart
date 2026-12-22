@@ -171,8 +171,8 @@ class VrWorldActionPanel3D {
       final row = i ~/ columns;
       final column = i % columns;
       final x =
-          gridWidth / 2 -
-          buttonWidth / 2 -
+          -gridWidth / 2 +
+          buttonWidth / 2 +
           column * (buttonWidth + columnSpacing);
       final button = VrButton3D(
         name: _nodeName(name, action.id),
@@ -233,8 +233,8 @@ class VrWorldActionPanel3D {
         VrWorldTextSpec(
           text: actions[i].label.toUpperCase(),
           localCenter: vm.Vector3(
-            gridWidth / 2 -
-                buttonWidth / 2 -
+            -gridWidth / 2 +
+                buttonWidth / 2 +
                 (i % columns) * (buttonWidth + columnSpacing),
             firstActionY - actionStride * (i ~/ columns),
             0.091,
@@ -410,9 +410,7 @@ class VrWorldActionPanel3D {
   }
 
   static vm.Matrix4 _textTransform(vm.Vector3 localCenter) =>
-      vm.Matrix4.translation(localCenter)
-        ..rotateX(math.pi / 2)
-        ..scaleByVector3(vm.Vector3(-1, 1, 1));
+      vm.Matrix4.translation(localCenter)..rotateX(math.pi / 2);
 
   static vm.Vector4 _vectorColor(Color color) =>
       vm.Vector4(color.r, color.g, color.b, color.a);

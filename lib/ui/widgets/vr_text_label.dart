@@ -75,8 +75,7 @@ class VrTextLabel {
       mesh: Mesh(PlaneGeometry(width: worldWidth, depth: height), material),
     );
     node.localTransform = vm.Matrix4.translation(center)
-      ..multiply(vm.Matrix4.rotationX(pi / 2))
-      ..scaleByVector3(vm.Vector3(-1, 1, 1));
+      ..multiply(vm.Matrix4.rotationX(pi / 2));
     return VrTextLabel._(
       node: node,
       text: text,
@@ -93,7 +92,6 @@ class VrTextLabel {
     final yaw = atan2(d.x, d.z);
     node.localTransform = vm.Matrix4.translation(pos)
       ..multiply(vm.Matrix4.rotationY(yaw))
-      ..multiply(vm.Matrix4.rotationX(pi / 2))
-      ..scaleByVector3(vm.Vector3(-1, 1, 1));
+      ..multiply(vm.Matrix4.rotationX(pi / 2));
   }
 }
